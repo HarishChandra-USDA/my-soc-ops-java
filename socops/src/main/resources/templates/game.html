@@ -3,92 +3,98 @@
 <head>
 <meta charset="UTF-8"/>
     <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-    <title>Soc Ops — Social Bingo</title>
+    <title>Soc Ops | Social Bingo</title>
     <link rel="stylesheet" th:href="@{/css/app.css}"/>
     <link rel="icon" type="image/png" th:href="@{/favicon.png}"/>
-    <style>
-        /* active-state tweaks that need pseudo-class selectors */
-        .tile-active:active { background-color: #f3f4f6 !important; }
-        .accent-active:active { background-color: #3b82f6 !important; }
-    </style>
 </head>
 <body class="h-full">
 
 <!-- ============================================================= -->
 <!--  LOBBY — visible before a game starts                          -->
 <!-- ============================================================= -->
-<div id="lobbyView" class="flex flex-col items-center justify-center min-h-full p-6 bg-gray-50">
-    <div class="text-center max-w-sm">
-        <h1 class="text-4xl font-bold text-gray-900 mb-2">Soc Ops</h1>
-        <p class="text-lg text-gray-600 mb-8">Social Bingo</p>
+<div id="lobbyView" class="chalkboard-stage lobby-stage">
+    <main class="lobby-sheet">
+        <span class="paper-tape" aria-hidden="true"></span>
+        <span class="lobby-sticker" aria-hidden="true">MEET &bull; MARK &bull; WIN</span>
+        <p class="lobby-kicker">SOCIAL BINGO <span>FIELD NOTES 01</span></p>
+        <h1>Soc Ops</h1>
+        <p class="lobby-subtitle">A little game for making real connections.</p>
 
-        <div class="bg-white rounded-lg p-6 shadow-sm border border-gray-200 mb-8">
-            <h2 class="font-semibold text-gray-800 mb-3">How to play</h2>
-            <ul class="text-left text-gray-600 text-sm space-y-2">
-                <li>• Find people who match the questions</li>
-                <li>• Tap a square when you find a match</li>
-                <li>• Get 5 in a row to win!</li>
-            </ul>
-        </div>
+        <section class="mission-note" aria-labelledby="missionTitle">
+            <p class="note-label">THE MISSION</p>
+            <h2 id="missionTitle">Find your people.</h2>
+            <ol>
+                <li><span>01</span><p>Find someone who matches a square.</p></li>
+                <li><span>02</span><p>Tap the square to mark it.</p></li>
+                <li><span>03</span><p>Make a line of five to win.</p></li>
+            </ol>
+        </section>
 
-        <button onclick="launchGame()"
-                class="w-full bg-accent text-white font-semibold py-4 px-8 rounded-lg text-lg accent-active transition-colors">
-            Start Game
+        <button type="button" onclick="launchGame()" class="sticker-button start-button">
+            Start a game <span aria-hidden="true">&rarr;</span>
         </button>
-    </div>
+        <p class="lobby-footer"><span aria-hidden="true">&#10022;</span> GOOD CONVERSATIONS START HERE</p>
+    </main>
 </div>
 
 <!-- ============================================================= -->
 <!--  ACTIVE GAME — board, header, optional bingo banner            -->
 <!-- ============================================================= -->
-<div id="activeView" class="flex flex-col min-h-full bg-gray-50" style="display:none">
+<div id="activeView" class="chalkboard-stage game-stage" style="display:none">
 
     <!-- top bar -->
-    <header class="flex items-center justify-between p-3 bg-white border-b border-gray-200">
-        <button onclick="retreatToLobby()"
-                class="text-gray-500 text-sm px-3 py-1\.5 rounded tile-active">
-            &#8592; Back
+    <header class="game-header">
+        <button type="button" onclick="retreatToLobby()" class="back-button">
+            <span aria-hidden="true">&larr;</span> Lobby
         </button>
-        <h1 class="font-bold text-gray-900">Soc Ops</h1>
-        <div class="w-16"></div>
+        <h1 class="game-title">
+            <span>Soc Ops</span>
+            <small>Social Bingo</small>
+        </h1>
+        <div class="status-sticker"><span aria-hidden="true"></span> In play</div>
     </header>
 
     <!-- hint -->
-    <p class="text-center text-gray-500 text-sm py-2 px-4">
-        Tap a square when you find someone who matches it.
-    </p>
+    <div class="game-instructions">
+        <span class="chalk-star" aria-hidden="true">&#10022;</span>
+        <p>Find a match. Mark a square. Make a line of five.</p>
+        <span class="board-count">5 &times; 5</span>
+    </div>
 
     <!-- bingo banner (hidden until victory) -->
-    <div id="bingoBanner"
-         class="bg-amber-100 text-amber-800 text-center py-2 font-semibold text-sm"
-         style="display:none">
-        &#127881; BINGO! You got a line!
-    </div>
+    <output id="bingoBanner" class="bingo-banner" aria-live="polite" style="display:none">
+        <span aria-hidden="true">&#10022;</span> BINGO! YOU MADE A LINE! <span aria-hidden="true">&#10022;</span>
+    </output>
 
     <!-- the 5×5 grid -->
-    <div class="flex-1 flex items-center justify-center p-3">
-        <div id="gridContainer"
-             class="grid grid-cols-5 gap-1 w-full max-w-md mx-auto aspect-square">
+    <main class="board-zone">
+        <div class="paper-board">
+            <div class="board-meta"><span>CONVERSATION BINGO</span><span>01 / 25</span></div>
+            <div id="gridContainer" class="board-grid">
             <!-- tiles injected by JS -->
+            </div>
         </div>
-    </div>
+    </main>
+
+    <footer class="game-footer">
+        <span><i aria-hidden="true"></i> FIND A MATCH</span>
+        <span class="footer-rule">FIVE IN A ROW WINS</span>
+    </footer>
 </div>
 
 <!-- ============================================================= -->
 <!--  VICTORY MODAL — overlays the board                            -->
 <!-- ============================================================= -->
-<div id="victoryOverlay"
-     class="fixed inset-0 bg-black\/50 flex items-center justify-center p-4 z-50"
-     style="display:none">
-    <div class="bg-white rounded-xl p-6 max-w-xs w-full text-center shadow-xl animate-[bounce_0.5s_ease-out]">
-        <div class="text-5xl mb-4">&#127881;</div>
-        <h2 class="text-3xl font-bold text-amber-500 mb-2">BINGO!</h2>
-        <p class="text-gray-600 mb-6">You completed a line!</p>
-        <button onclick="dismissVictoryModal()"
-                class="w-full bg-accent text-white font-semibold py-3 px-6 rounded-lg accent-active transition-colors">
-            Keep Playing
+<div id="victoryOverlay" class="victory-overlay" style="display:none">
+    <dialog open class="victory-modal" aria-labelledby="victoryTitle">
+        <span class="victory-sticker" aria-hidden="true">NICE ONE!</span>
+        <p class="victory-kicker">A CONNECTION MADE</p>
+        <h2 id="victoryTitle">BINGO!</h2>
+        <p class="victory-copy">You found your line. Keep the conversations going.</p>
+        <button type="button" onclick="dismissVictoryModal()" class="sticker-button">
+            Keep playing <span aria-hidden="true">&rarr;</span>
         </button>
-    </div>
+    </dialog>
 </div>
 
 <!-- ============================================================= -->
@@ -134,20 +140,18 @@
             var btn = document.createElement("button");
 
             /* base styling identical to the original Blazor BingoSquare */
-            var base = "relative flex items-center justify-center p-1 text-center " +
-                       "border border-gray-300 rounded transition-all duration-150 " +
-                       "select-none min-h-[60px] text-xs leading-tight";
+            var base = "bingo-tile";
 
             var state;
             if (tile.selected) {
                 state = winIds[tile.id]
-                    ? "bg-amber-200 border-amber-400 text-amber-900"
-                    : "bg-marked border-marked-border text-green-800";
+                    ? "tile-winning"
+                    : "tile-selected";
             } else {
-                state = "bg-white text-gray-700 tile-active";
+                state = "tile-unselected";
             }
 
-            var extra = tile.freeCell ? " font-bold text-sm" : "";
+            var extra = tile.freeCell ? " tile-free font-bold text-sm" : "";
             btn.className = base + " " + state + extra;
 
             if (tile.freeCell) { btn.disabled = true; }
@@ -163,7 +167,7 @@
             /* check-mark for marked non-free tiles */
             if (tile.selected && !tile.freeCell) {
                 var tick = document.createElement("span");
-                tick.className = "absolute top-0.5 right-0.5 text-green-600 text-xs";
+                tick.className = "tile-check absolute top-0.5 right-0.5 text-xs";
                 tick.textContent = "\u2713";
                 btn.appendChild(tick);
             }

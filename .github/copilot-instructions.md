@@ -4,7 +4,7 @@
 
 Before completing a code change, work from `socops/` and complete:
 
-- [ ] **Lint:** Run the configured lint or formatter command. This project currently has none; state that explicitly in the result.
+- [ ] **Lint:** Run `.\mvnw spotless:check`. Use `.\mvnw spotless:apply` to automatically correct Java formatting and unused imports.
 - [ ] **Build:** Run `.\mvnw clean package`.
 - [ ] **Test:** Run `.\mvnw test` and add focused JUnit 5 tests for changed board rules.
 
@@ -17,3 +17,11 @@ Before completing a code change, work from `socops/` and complete:
 - Reuse utilities in `socops/src/main/resources/static/css/app.css`; preserve semantic, keyboard-accessible controls and labels.
 - Follow `.github/instructions/frontend-design.instructions.md` and `.github/instructions/css-utilities.instructions.md` for UI work.
 - Update `README.md` or the relevant `workshop/` guide when setup, commands, or visible behavior changes. Do not alter generated output or Maven wrapper files unless required.
+
+## Design Guide
+
+- Keep the app's visual language tactile and playful: a deep green chalkboard atmosphere, warm paper-cutout surfaces, and small sticker accents for actions and game feedback. Avoid generic dashboard cards or arcade/neon styling.
+- Reuse the color and typography tokens in `socops/src/main/resources/static/css/app.css`. Prefer layered paper edges, restrained shadows, and subtle texture over adding decorative image assets or unrelated visual effects.
+- Keep the bingo board as the active game's focal point. Preserve its square 5x5 layout, and make every prompt readable without clipping or overlap across desktop and narrow mobile widths.
+- Keep controls semantic and keyboard accessible. Maintain visible focus, sufficient contrast, selected/free/winning distinctions, usable touch targets, and reduced-motion behavior; hide purely decorative marks from assistive technology.
+- Keep visual changes in the shared stylesheet where possible. If markup changes are needed, preserve the IDs and tile state classes used by the game script, and do not change game behavior or API contracts as part of a visual update.
